@@ -13,6 +13,7 @@ import { getComponents } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NewComponentDialog } from "@/components/new-component-dialog";
+import Link from "next/link";
 
 export default function ComponentsPage() {
   const {
@@ -81,7 +82,12 @@ export default function ComponentsPage() {
                       {component.name}
                     </TableCell>
                     <TableCell className="font-mono text-muted-foreground">
-                      {component.route}
+                      <Link
+                        href={`/components/${component.id}`}
+                        className="hover:underline"
+                      >
+                        {component.route}
+                      </Link>
                     </TableCell>
                     <TableCell className="text-right">
                       {component.test_cases_count ?? 0}

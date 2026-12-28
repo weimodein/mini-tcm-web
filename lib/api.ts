@@ -1,4 +1,5 @@
 import type { Component } from "@/types/component";
+import type { TestCase } from "@/types/test-case";
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -53,6 +54,23 @@ export async function createComponent(values: {
   }
 
   if (!response.ok) throw new Error("Failed to create component.");
+
+  const json = await response.json();
+  return json.data;
+}
+
+export async function getTestCases(
+  componentId: number,
+  status: string,
+): Promise<TestCase[]> {
+  const query = status === "all" ? "" : `?status=${status}`;
+
+  const response = await fetch(
+    `${baseURL}/components/${componentId}/test-cases${query}`,
+    { headers: { Accept: "application/json" } },
+  );
+
+  if (!response.ok) throw new Error("Failed to load test cases");
 
   const json = await response.json();
   return json.data;

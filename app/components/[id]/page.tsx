@@ -1,0 +1,145 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { getComponent, getTestCases } from "@/lib/api";
+
+const statusStyles = {
+  draft: "bg-gray-100 text-gray-700",
+  approved: "bg-green-100 text-green-800",
+  rejected: "bg-red-100 text-red-800",
+};
+
+const statusOptions = [
+  { value: "all", label: "All" },
+  { value: "draft", label: "Draft" },
+  { value: "approved", label: "Approved" },
+  { value: "rejected", label: "Rejected" },
+];
+
+export default function ComponentDetailPage() {
+  const params = useParams<{ id: string }>();
+  const id = Number(params.id);
+  const [status, setStatus] = useState("all");
+
+  // The component, for the top card
+  const {
+    data: component,
+    isPending,
+    isError,
+  } = useQuery({
+    queryKey: ["components", id],
+    queryFn: () => getComponent(id),
+  });
+
+  // Its test cases, for the table
+  const { data: testCases, isError: testCasesError } = useQuery({
+    queryKey: ["test-cases", id, status],
+    queryFn: () => getTestCases(id, status),
+  });
+
+  if (isPending) return <p className="p-6">Loading...</p>;
+  if (isError) return <p className="p-6">Couldn't load this component</p>;
+
+  return (
+    <div className="space-y-6 p-6">
+      <Link href="/components" className="inline-block text-sm hover:underline">
+        ← All components
+      </Link>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl">{component.name}</CardTitle>
+          <CardDescription className="font-mono">
+            {component.route}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>{component.description}</CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Test cases</CardTitle>
+          <CardAction>
+            <Select
+              items={statusOptions}
+              value={status}
+              onValueChange={(value) => setStatus(value ?? "all")}
+            >
+              <SelectTrigger className="w-32">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {statusOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          {testCasesError && <p>Couldn't load the test cases.</p>}
+
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[70%]">Title</TableHead>
+                <TableHead className="w-[30%]">Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {testCases?.map((testCase) => (
+                <TableRow key={testCase.id}>
+                  <TableCell className="font-medium">
+                    {testCase.title}
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      className={`capitalize ${statusStyles[testCase.status]}`}
+                    >
+                      {testCase.status}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+
+          {testCases?.length === 0 && (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              No test cases found.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
