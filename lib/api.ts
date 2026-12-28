@@ -2,6 +2,15 @@ import type { Component } from "@/types/component";
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL;
 
+export class ValidationError extends Error {
+  errors: Record<string, string[]>;
+
+  constructor(errors: Record<string, string[]>) {
+    super("Validation failed");
+    this.errors = errors;
+  }
+}
+
 export async function getComponents(): Promise<Component[]> {
   const response = await fetch(`${baseURL}/components`, {
     headers: { Accept: "application/json" },
@@ -19,6 +28,31 @@ export async function getComponent(id: number): Promise<Component> {
   });
 
   if (!response.ok) throw new Error("Failed to load component");
+
+  const json = await response.json();
+  return json.data;
+}
+
+export async function createComponent(values: {
+  name: string;
+  route: string;
+  description: string;
+}): Promise<Component> {
+  const response = await fetch(`${baseURL}/components`, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(values),
+  });
+
+  if (response.status === 422) {
+    const json = await response.json();
+    throw new ValidationError(json.errors);
+  }
+
+  if (!response.ok) throw new Error("Failed to create component.");
 
   const json = await response.json();
   return json.data;

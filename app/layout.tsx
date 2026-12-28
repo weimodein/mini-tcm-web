@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
+import { Toaster } from "@/components/ui/sonner";
 import {
   SidebarProvider,
   SidebarInset,
@@ -34,13 +35,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Providers>
           <SidebarProvider>
             <AppSidebar />
-            <SidebarInset>
+            <SidebarInset className="min-w-0">
               <header className="flex h-16 items-center border-b px-4">
                 <SidebarTrigger />
               </header>
               {children}
             </SidebarInset>
           </SidebarProvider>
+          <Toaster />
         </Providers>
       </body>
     </html>

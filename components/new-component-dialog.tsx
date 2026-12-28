@@ -13,9 +13,23 @@ import {
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { SubmitEvent } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { createComponent, ValidationError } from "@/lib/api";
 
 export function NewComponentDialog() {
   const [open, setOpen] = useState(false);
+  const queryClient = useQueryClient();
+  const mutation = useMutation({
+    mutationFn: createComponent,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["components"] });
+      setOpen(false);
+      toast.success("Component created");
+    },
+  });
+  const errors: Record<string, string[]> =
+    mutation.error instanceof ValidationError ? mutation.error.errors : {};
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,11 +42,17 @@ export function NewComponentDialog() {
       description: String(formData.get("description")),
     };
 
-    console.log(values);
+    mutation.mutate(values);
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        mutation.reset();
+      }}
+    >
       <DialogTrigger render={<Button></Button>}>New component</DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -48,6 +68,9 @@ export function NewComponentDialog() {
               Name
             </label>
             <Input id="name" name="name" />
+            {errors.name && (
+              <p className="text-sm text-destructive">{errors.name[0]}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -55,6 +78,9 @@ export function NewComponentDialog() {
               Route
             </label>
             <Input id="route" name="route" />
+            {errors.route && (
+              <p className="text-sm text-destructive">{errors.route[0]}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -62,9 +88,16 @@ export function NewComponentDialog() {
               Description
             </label>
             <Textarea id="description" name="description" />
+            {errors.description && (
+              <p className="text-sm text-destructive">
+                {errors.description[0]}
+              </p>
+            )}
           </div>
 
-          <Button type="submit">Create</Button>
+          <Button type="submit" disabled={mutation.isPending}>
+            Create
+          </Button>
         </form>
       </DialogContent>
     </Dialog>
