@@ -9,65 +9,29 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getComponents, getComponent } from "@/lib/api";
-
-// const components: Component[] = [
-//   {
-//     id: 1,
-//     name: "login",
-//     route: "/login",
-//     description: "Where users enter their email and password.",
-//     created_at: "2026-12-28T05:00:00.000000Z",
-//     updated_at: "2026-12-28T05:00:00.000000Z",
-//     test_cases_count: 4,
-//   },
-//   {
-//     id: 2,
-//     name: "register",
-//     route: "/register",
-//     description: "Where new users create an account.",
-//     created_at: "2026-12-28T05:00:00.000000Z",
-//     updated_at: "2026-12-28T05:00:00.000000Z",
-//     test_cases_count: 4,
-//   },
-//   {
-//     id: 3,
-//     name: "logout",
-//     route: "/logout",
-//     description: "Ends the user's session.",
-//     created_at: "2026-12-28T05:00:00.000000Z",
-//     updated_at: "2026-12-28T05:00:00.000000Z",
-//     test_cases_count: 3,
-//   },
-//   {
-//     id: 4,
-//     name: "dashboard",
-//     route: "/dashboard",
-//     description: "Shows an overview after logging in.",
-//     created_at: "2026-12-28T05:00:00.000000Z",
-//     updated_at: "2026-12-28T05:00:00.000000Z",
-//     test_cases_count: 6,
-//   },
-//   {
-//     id: 5,
-//     name: "profile",
-//     route: "/profile",
-//     description: "Where users view and edit their details.",
-//     created_at: "2026-12-28T05:00:00.000000Z",
-//     updated_at: "2026-12-28T05:00:00.000000Z",
-//     test_cases_count: 6,
-//   },
-// ];
+import { getComponents } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ComponentsPage() {
-  const { data, isPending, isError } = useQuery({
+  const { data, isPending, isError, refetch } = useQuery({
     queryKey: ["components"],
     queryFn: getComponents,
   });
 
-  if (isPending) return <p className="p-6">Loading...</p>;
-
-  if (isError) return <p className="p-6">Something went wrong.</p>;
+  if (isError) {
+    return (
+      <div className="flex flex-col items-center gap-3 p-6 text-center">
+        <p className="font-medium">Couldn't load components</p>
+        <p className="text-sm text-muted-foreground">
+          The server didn't respond. Please try again.
+        </p>
+        <Button variant="outline" onClick={() => refetch()}>
+          Retry
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 p-6">
@@ -82,23 +46,39 @@ export default function ComponentsPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Route</TableHead>
-              <TableHead className="text-right">Test cases</TableHead>
+              <TableHead className="w-[40%]">Name</TableHead>
+              <TableHead className="w-[35%]">Route</TableHead>
+              <TableHead className="w-[25%] text-right">Test cases</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {data.map((component) => (
-              <TableRow key={component.id}>
-                <TableCell className="font-medium">{component.name}</TableCell>
-                <TableCell className="font-mono text-muted-foreground">
-                  {component.route}
-                </TableCell>
-                <TableCell className="text-right">
-                  {component.test_cases_count ?? 0}
-                </TableCell>
-              </TableRow>
-            ))}
+            {isPending
+              ? Array.from({ length: 5 }).map((_, index) => (
+                  <TableRow key={index}>
+                    <TableCell>
+                      <Skeleton className="my-0.5 h-4 w-24" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="my-0.5 h-4 w-24" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="my-0.5 ml-auto h-4 w-6" />
+                    </TableCell>
+                  </TableRow>
+                ))
+              : data.map((component) => (
+                  <TableRow key={component.id}>
+                    <TableCell className="font-medium">
+                      {component.name}
+                    </TableCell>
+                    <TableCell className="font-mono text-muted-foreground">
+                      {component.route}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {component.test_cases_count ?? 0}
+                    </TableCell>
+                  </TableRow>
+                ))}
           </TableBody>
         </Table>
       </div>
