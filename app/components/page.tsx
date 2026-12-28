@@ -15,7 +15,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { NewComponentDialog } from "@/components/new-component-dialog";
 
 export default function ComponentsPage() {
-  const { data, isPending, isError, refetch } = useQuery({
+  const {
+    data: components,
+    isPending,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["components"],
     queryFn: getComponents,
   });
@@ -70,7 +75,7 @@ export default function ComponentsPage() {
                     </TableCell>
                   </TableRow>
                 ))
-              : data.map((component) => (
+              : components.map((component) => (
                   <TableRow key={component.id}>
                     <TableCell className="font-medium">
                       {component.name}
