@@ -1,3 +1,6 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
 import {
   Table,
   TableBody,
@@ -6,57 +9,66 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { Component } from "@/types/component";
+import { getComponents, getComponent } from "@/lib/api";
 
-const components: Component[] = [
-  {
-    id: 1,
-    name: "login",
-    route: "/login",
-    description: "Where users enter their email and password.",
-    created_at: "2026-12-28T05:00:00.000000Z",
-    updated_at: "2026-12-28T05:00:00.000000Z",
-    test_cases_count: 4,
-  },
-  {
-    id: 2,
-    name: "register",
-    route: "/register",
-    description: "Where new users create an account.",
-    created_at: "2026-12-28T05:00:00.000000Z",
-    updated_at: "2026-12-28T05:00:00.000000Z",
-    test_cases_count: 4,
-  },
-  {
-    id: 3,
-    name: "logout",
-    route: "/logout",
-    description: "Ends the user's session.",
-    created_at: "2026-12-28T05:00:00.000000Z",
-    updated_at: "2026-12-28T05:00:00.000000Z",
-    test_cases_count: 3,
-  },
-  {
-    id: 4,
-    name: "dashboard",
-    route: "/dashboard",
-    description: "Shows an overview after logging in.",
-    created_at: "2026-12-28T05:00:00.000000Z",
-    updated_at: "2026-12-28T05:00:00.000000Z",
-    test_cases_count: 6,
-  },
-  {
-    id: 5,
-    name: "profile",
-    route: "/profile",
-    description: "Where users view and edit their details.",
-    created_at: "2026-12-28T05:00:00.000000Z",
-    updated_at: "2026-12-28T05:00:00.000000Z",
-    test_cases_count: 6,
-  },
-];
+// const components: Component[] = [
+//   {
+//     id: 1,
+//     name: "login",
+//     route: "/login",
+//     description: "Where users enter their email and password.",
+//     created_at: "2026-12-28T05:00:00.000000Z",
+//     updated_at: "2026-12-28T05:00:00.000000Z",
+//     test_cases_count: 4,
+//   },
+//   {
+//     id: 2,
+//     name: "register",
+//     route: "/register",
+//     description: "Where new users create an account.",
+//     created_at: "2026-12-28T05:00:00.000000Z",
+//     updated_at: "2026-12-28T05:00:00.000000Z",
+//     test_cases_count: 4,
+//   },
+//   {
+//     id: 3,
+//     name: "logout",
+//     route: "/logout",
+//     description: "Ends the user's session.",
+//     created_at: "2026-12-28T05:00:00.000000Z",
+//     updated_at: "2026-12-28T05:00:00.000000Z",
+//     test_cases_count: 3,
+//   },
+//   {
+//     id: 4,
+//     name: "dashboard",
+//     route: "/dashboard",
+//     description: "Shows an overview after logging in.",
+//     created_at: "2026-12-28T05:00:00.000000Z",
+//     updated_at: "2026-12-28T05:00:00.000000Z",
+//     test_cases_count: 6,
+//   },
+//   {
+//     id: 5,
+//     name: "profile",
+//     route: "/profile",
+//     description: "Where users view and edit their details.",
+//     created_at: "2026-12-28T05:00:00.000000Z",
+//     updated_at: "2026-12-28T05:00:00.000000Z",
+//     test_cases_count: 6,
+//   },
+// ];
 
 export default function ComponentsPage() {
+  const { data, isPending, isError } = useQuery({
+    queryKey: ["components"],
+    queryFn: getComponents,
+  });
+
+  if (isPending) return <p className="p-6">Loading...</p>;
+
+  if (isError) return <p className="p-6">Something went wrong.</p>;
+
   return (
     <div className="space-y-6 p-6">
       <div>
@@ -76,7 +88,7 @@ export default function ComponentsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {components.map((component) => (
+            {data.map((component) => (
               <TableRow key={component.id}>
                 <TableCell className="font-medium">{component.name}</TableCell>
                 <TableCell className="font-mono text-muted-foreground">
