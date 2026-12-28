@@ -12,6 +12,7 @@ import {
 import { getComponents } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { NewComponentDialog } from "@/components/new-component-dialog";
 
 export default function ComponentsPage() {
   const { data, isPending, isError, refetch } = useQuery({
@@ -35,11 +36,14 @@ export default function ComponentsPage() {
 
   return (
     <div className="space-y-6 p-6">
-      <div>
-        <h1 className="text-2xl font-bold">Components</h1>
-        <p className="text-sm text-muted-foreground">
-          The parts of your app that have test cases.
-        </p>
+      <div className="flex item-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">Components</h1>
+          <p className="text-sm text-muted-foreground">
+            The parts of your app that have test cases.
+          </p>
+        </div>
+        <NewComponentDialog></NewComponentDialog>
       </div>
 
       <div className="overflow-hidden rounded-xl border">
