@@ -1,6 +1,6 @@
 "use client";
 
-import { SubmitEvent, useState } from "react";
+import { RefObject, SubmitEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -10,15 +10,23 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { updateTestCase, ValidationError } from "@/lib/api";
 import type { TestCase } from "@/types/test-case";
 
-export function EditTestCaseDialog({ testCase }: { testCase: TestCase }) {
-  const [open, setOpen] = useState(false);
+export function EditTestCaseDialog({
+  testCase,
+  open,
+  onOpenChange,
+  finalFocus,
+}: {
+  testCase: TestCase;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  finalFocus: RefObject<HTMLButtonElement | null>;
+}) {
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: (values: {
@@ -30,7 +38,7 @@ export function EditTestCaseDialog({ testCase }: { testCase: TestCase }) {
       queryClient.invalidateQueries({
         queryKey: ["test-cases", testCase.component_id],
       });
-      setOpen(false);
+      onOpenChange(false);
       toast.success("Test case updated");
     },
     onError: (error) => {
@@ -63,15 +71,13 @@ export function EditTestCaseDialog({ testCase }: { testCase: TestCase }) {
   return (
     <Dialog
       open={open}
-      onOpenChange={(nextOpen) => {
-        setOpen(nextOpen);
-        mutation.reset();
+      onOpenChange={onOpenChange}
+      // Clear old errors once it has closed, however it was closed
+      onOpenChangeComplete={(isOpen) => {
+        if (!isOpen) mutation.reset();
       }}
     >
-      <DialogTrigger render={<Button variant="ghost" size="sm" />}>
-        Edit
-      </DialogTrigger>
-      <DialogContent>
+      <DialogContent finalFocus={finalFocus}>
         <DialogHeader>
           <DialogTitle>Edit test case</DialogTitle>
           <DialogDescription>
@@ -83,9 +89,17 @@ export function EditTestCaseDialog({ testCase }: { testCase: TestCase }) {
             <label htmlFor="title" className="text-sm font-medium">
               Title
             </label>
-            <Input id="title" name="title" defaultValue={testCase.title} />
+            <Input
+              id="title"
+              name="title"
+              aria-invalid={Boolean(errors.title)}
+              aria-describedby={errors.title ? "title-error" : undefined}
+              defaultValue={testCase.title}
+            />
             {errors.title && (
-              <p className="text-sm text-destructive">{errors.title[0]}</p>
+              <p id="title-error" className="text-sm text-destructive">
+                {errors.title[0]}
+              </p>
             )}
           </div>
 
@@ -96,10 +110,14 @@ export function EditTestCaseDialog({ testCase }: { testCase: TestCase }) {
             <Textarea
               id="steps"
               name="steps"
+              aria-invalid={Boolean(stepsError)}
+              aria-describedby={stepsError ? "steps-error" : undefined}
               defaultValue={testCase.steps.join("\n")}
             />
             {stepsError && (
-              <p className="text-sm text-destructive">{stepsError}</p>
+              <p id="steps-error" className="text-sm text-destructive">
+                {stepsError}
+              </p>
             )}
           </div>
 
@@ -110,10 +128,17 @@ export function EditTestCaseDialog({ testCase }: { testCase: TestCase }) {
             <Textarea
               id="expected_result"
               name="expected_result"
+              aria-invalid={Boolean(errors.expected_result)}
+              aria-describedby={
+                errors.expected_result ? "expected_result-error" : undefined
+              }
               defaultValue={testCase.expected_result}
             />
             {errors.expected_result && (
-              <p className="text-sm text-destructive">
+              <p
+                id="expected_result-error"
+                className="text-sm text-destructive"
+              >
                 {errors.expected_result[0]}
               </p>
             )}
@@ -123,7 +148,7 @@ export function EditTestCaseDialog({ testCase }: { testCase: TestCase }) {
             <Button
               type="button"
               variant="outline"
-              onClick={() => setOpen(false)}
+              onClick={() => onOpenChange(false)}
             >
               Cancel
             </Button>

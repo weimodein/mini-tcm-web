@@ -60,9 +60,7 @@ export function EditComponentDialog({ component }: { component: Component }) {
         mutation.reset();
       }}
     >
-      <DialogTrigger render={<Button variant="ghost" size="sm" />}>
-        Edit
-      </DialogTrigger>
+      <DialogTrigger render={<Button variant="outline" />}>Edit</DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit component</DialogTitle>
@@ -75,9 +73,17 @@ export function EditComponentDialog({ component }: { component: Component }) {
             <label htmlFor="name" className="text-sm font-medium">
               Name
             </label>
-            <Input id="name" name="name" defaultValue={component.name} />
+            <Input
+              id="name"
+              name="name"
+              aria-invalid={Boolean(errors.name)}
+              aria-describedby={errors.name ? "name-error" : undefined}
+              defaultValue={component.name}
+            />
             {errors.name && (
-              <p className="text-sm text-destructive">{errors.name[0]}</p>
+              <p id="name-error" className="text-sm text-destructive">
+                {errors.name[0]}
+              </p>
             )}
           </div>
 
@@ -85,9 +91,17 @@ export function EditComponentDialog({ component }: { component: Component }) {
             <label htmlFor="route" className="text-sm font-medium">
               Route
             </label>
-            <Input id="route" name="route" defaultValue={component.route} />
+            <Input
+              id="route"
+              name="route"
+              aria-invalid={Boolean(errors.route)}
+              aria-describedby={errors.route ? "route-error" : undefined}
+              defaultValue={component.route}
+            />
             {errors.route && (
-              <p className="text-sm text-destructive">{errors.route[0]}</p>
+              <p id="route-error" className="text-sm text-destructive">
+                {errors.route[0]}
+              </p>
             )}
           </div>
 
@@ -98,10 +112,14 @@ export function EditComponentDialog({ component }: { component: Component }) {
             <Textarea
               id="description"
               name="description"
+              aria-invalid={Boolean(errors.description)}
+              aria-describedby={
+                errors.description ? "description-error" : undefined
+              }
               defaultValue={component.description}
             />
             {errors.description && (
-              <p className="text-sm text-destructive">
+              <p id="description-error" className="text-sm text-destructive">
                 {errors.description[0]}
               </p>
             )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Plus } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Dialog,
@@ -69,7 +70,10 @@ export function NewTestCaseDialog({ componentId }: { componentId: number }) {
         mutation.reset();
       }}
     >
-      <DialogTrigger render={<Button></Button>}>New test case</DialogTrigger>
+      <DialogTrigger id="new-test-case" render={<Button></Button>}>
+        <Plus data-icon="inline-start" aria-hidden="true" />
+        New test case
+      </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>New test case</DialogTitle>
@@ -81,9 +85,16 @@ export function NewTestCaseDialog({ componentId }: { componentId: number }) {
             <label htmlFor="title" className="text-sm font-medium">
               Title
             </label>
-            <Input id="title" name="title" />
+            <Input
+              id="title"
+              name="title"
+              aria-invalid={Boolean(errors.title)}
+              aria-describedby={errors.title ? "title-error" : undefined}
+            />
             {errors.title && (
-              <p className="text-sm text-destructive">{errors.title[0]}</p>
+              <p id="title-error" className="text-sm text-destructive">
+                {errors.title[0]}
+              </p>
             )}
           </div>
 
@@ -91,9 +102,16 @@ export function NewTestCaseDialog({ componentId }: { componentId: number }) {
             <label htmlFor="steps" className="text-sm font-medium">
               Steps (one per line)
             </label>
-            <Textarea id="steps" name="steps" />
+            <Textarea
+              id="steps"
+              name="steps"
+              aria-invalid={Boolean(stepsError)}
+              aria-describedby={stepsError ? "steps-error" : undefined}
+            />
             {stepsError && (
-              <p className="text-sm text-destructive">{stepsError}</p>
+              <p id="steps-error" className="text-sm text-destructive">
+                {stepsError}
+              </p>
             )}
           </div>
 
@@ -101,9 +119,19 @@ export function NewTestCaseDialog({ componentId }: { componentId: number }) {
             <label htmlFor="expected_result" className="text-sm font-medium">
               Expected Result
             </label>
-            <Textarea id="expected_result" name="expected_result" />
+            <Textarea
+              id="expected_result"
+              name="expected_result"
+              aria-invalid={Boolean(errors.expected_result)}
+              aria-describedby={
+                errors.expected_result ? "expected_result-error" : undefined
+              }
+            />
             {errors.expected_result && (
-              <p className="text-sm text-destructive">
+              <p
+                id="expected_result-error"
+                className="text-sm text-destructive"
+              >
                 {errors.expected_result[0]}
               </p>
             )}
