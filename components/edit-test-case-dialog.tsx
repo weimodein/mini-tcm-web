@@ -1,6 +1,6 @@
 "use client";
 
-import { SubmitEvent, useState } from "react";
+import { RefObject, SubmitEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -10,15 +10,23 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { updateTestCase, ValidationError } from "@/lib/api";
 import type { TestCase } from "@/types/test-case";
 
-export function EditTestCaseDialog({ testCase }: { testCase: TestCase }) {
-  const [open, setOpen] = useState(false);
+export function EditTestCaseDialog({
+  testCase,
+  open,
+  onOpenChange,
+  finalFocus,
+}: {
+  testCase: TestCase;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  finalFocus: RefObject<HTMLButtonElement | null>;
+}) {
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: (values: {
@@ -30,7 +38,7 @@ export function EditTestCaseDialog({ testCase }: { testCase: TestCase }) {
       queryClient.invalidateQueries({
         queryKey: ["test-cases", testCase.component_id],
       });
-      setOpen(false);
+      onOpenChange(false);
       toast.success("Test case updated");
     },
     onError: (error) => {
@@ -63,15 +71,13 @@ export function EditTestCaseDialog({ testCase }: { testCase: TestCase }) {
   return (
     <Dialog
       open={open}
-      onOpenChange={(nextOpen) => {
-        setOpen(nextOpen);
-        mutation.reset();
+      onOpenChange={onOpenChange}
+      // Clear old errors once it has closed, however it was closed
+      onOpenChangeComplete={(isOpen) => {
+        if (!isOpen) mutation.reset();
       }}
     >
-      <DialogTrigger render={<Button variant="ghost" size="sm" />}>
-        Edit
-      </DialogTrigger>
-      <DialogContent>
+      <DialogContent finalFocus={finalFocus}>
         <DialogHeader>
           <DialogTitle>Edit test case</DialogTitle>
           <DialogDescription>
@@ -123,7 +129,7 @@ export function EditTestCaseDialog({ testCase }: { testCase: TestCase }) {
             <Button
               type="button"
               variant="outline"
-              onClick={() => setOpen(false)}
+              onClick={() => onOpenChange(false)}
             >
               Cancel
             </Button>

@@ -77,7 +77,7 @@ export function ComponentDetailSkeleton() {
           </CardAction>
         </CardHeader>
         <CardContent className="border-t px-0">
-          <Table className="min-w-[40rem]">
+          <Table className="min-w-[36rem]">
             <TestCasesTableHeader />
             <TableBody>
               <TestCaseRowsSkeleton />

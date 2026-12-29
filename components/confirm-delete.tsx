@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { RefObject, useState } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,19 +18,31 @@ export function ConfirmDelete({
   title,
   description,
   onConfirm,
+  open: controlledOpen,
+  onOpenChange,
+  finalFocus,
 }: {
   title: string;
   description: string;
   onConfirm: () => void;
+  // Pass these to open it from elsewhere. It then has no button of its own.
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  finalFocus?: RefObject<HTMLButtonElement | null>;
 }) {
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const controlled = controlledOpen !== undefined;
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = onOpenChange ?? setOwnOpen;
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger render={<Button variant="ghost" size="sm" />}>
-        Delete
-      </AlertDialogTrigger>
-      <AlertDialogContent>
+      {!controlled && (
+        <AlertDialogTrigger render={<Button variant="ghost" size="sm" />}>
+          Delete
+        </AlertDialogTrigger>
+      )}
+      <AlertDialogContent finalFocus={finalFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>

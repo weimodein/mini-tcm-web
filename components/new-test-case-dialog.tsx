@@ -69,7 +69,7 @@ export function NewTestCaseDialog({ componentId }: { componentId: number }) {
         mutation.reset();
       }}
     >
-      <DialogTrigger render={<Button></Button>}>New test case</DialogTrigger>
+      <DialogTrigger id="new-test-case" render={<Button></Button>}>New test case</DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>New test case</DialogTitle>

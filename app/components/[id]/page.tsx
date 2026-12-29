@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { EditComponentDialog } from "@/components/edit-component-dialog";
-import { EditTestCaseDialog } from "@/components/edit-test-case-dialog";
+import { TestCaseActions } from "@/components/test-case-actions";
 import { NewTestCaseDialog } from "@/components/new-test-case-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -231,7 +231,7 @@ export default function ComponentDetailPage() {
             </p>
           )}
 
-          <Table className="min-w-[40rem]">
+          <Table className="min-w-[36rem]">
             <TestCasesTableHeader />
             <TableBody>
               {testCasesPending && <TestCaseRowsSkeleton />}
@@ -251,41 +251,47 @@ export default function ComponentDetailPage() {
                       {testCase.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-green-700"
-                      onClick={() =>
-                        statusMutation.mutate({
-                          id: testCase.id,
-                          status: "approved",
-                        })
-                      }
-                    >
-                      Approve
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-red-700"
-                      onClick={() =>
-                        statusMutation.mutate({
-                          id: testCase.id,
-                          status: "rejected",
-                        })
-                      }
-                    >
-                      Reject
-                    </Button>
-                    <EditTestCaseDialog testCase={testCase} />
-                    <ConfirmDelete
-                      title="Delete this test case?"
-                      description={`"${testCase.title}" will be deleted. You can't undo this.`}
-                      onConfirm={() =>
-                        deleteTestCaseMutation.mutate(testCase.id)
-                      }
-                    />
+                  <TableCell>
+                    <div className="flex items-center justify-end gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-green-700 data-disabled:pointer-events-none data-disabled:opacity-40"
+                        disabled={testCase.status === "approved"}
+                        // Keeps keyboard focus on it after it becomes disabled
+                        focusableWhenDisabled
+                        onClick={() =>
+                          statusMutation.mutate({
+                            id: testCase.id,
+                            status: "approved",
+                          })
+                        }
+                      >
+                        Approve
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-700 data-disabled:pointer-events-none data-disabled:opacity-40"
+                        disabled={testCase.status === "rejected"}
+                        // Keeps keyboard focus on it after it becomes disabled
+                        focusableWhenDisabled
+                        onClick={() =>
+                          statusMutation.mutate({
+                            id: testCase.id,
+                            status: "rejected",
+                          })
+                        }
+                      >
+                        Reject
+                      </Button>
+                      <TestCaseActions
+                        testCase={testCase}
+                        onDelete={() =>
+                          deleteTestCaseMutation.mutate(testCase.id)
+                        }
+                      />
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}

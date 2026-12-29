@@ -8,7 +8,7 @@ export function TestCasesTableHeader() {
       <TableRow>
         <TableHead>Title</TableHead>
         <TableHead className="w-32">Status</TableHead>
-        <TableHead className="w-72 text-right">Actions</TableHead>
+        <TableHead className="w-56 text-right">Actions</TableHead>
       </TableRow>
     </TableHeader>
   );
