@@ -1,11 +1,11 @@
 # Mini Test Case Manager: Web
 
-The web app for managing components, their test cases and simulated test runs. It is built with Next.js and gets its data from [mini-tcm-api](https://github.com/<github-account>/mini-tcm-api).
+The web app for managing components, their test cases and simulated test runs. It is built with Next.js and gets its data from [mini-tcm-api](https://github.com/weimodein/mini-tcm-api).
 
 ## What you need
 
 - Node.js 20.9 or newer, which includes npm
-- [mini-tcm-api](https://github.com/<github-account>/mini-tcm-api), set up and running
+- [mini-tcm-api](https://github.com/weimodein/mini-tcm-api), set up and running
 
 The project uses Next.js 16.5.3, React 19.3.1, TanStack Query and shadcn/ui. npm installs them for you.
 
@@ -14,7 +14,7 @@ The project uses Next.js 16.5.3, React 19.3.1, TanStack Query and shadcn/ui. npm
 1. Get the code and install the packages:
 
    ```bash
-   git clone https://github.com/<github-account>/mini-tcm-web.git
+   git clone https://github.com/weimodein/mini-tcm-web.git
    cd mini-tcm-web
    npm install
    ```
