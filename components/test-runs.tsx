@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getRun, startRun } from "@/lib/api";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { getRun, getRuns, startRun } from "@/lib/api";
 
 const runStyles = {
   queued: "bg-gray-100 text-gray-700",
@@ -22,6 +30,8 @@ const runStyles = {
 };
 
 export function TestRuns({ componentId }: { componentId: number }) {
+  const queryClient = useQueryClient();
+
   // Which run are we watching? None at first.
   const [runId, setRunId] = useState<number | null>(null);
 
@@ -43,7 +53,21 @@ export function TestRuns({ componentId }: { componentId: number }) {
     },
   });
 
+  // All of this component's runs, for the history table
+  const { data: runs } = useQuery({
+    queryKey: ["runs", componentId],
+    queryFn: () => getRuns(componentId),
+  });
+
   const isActive = run?.status === "queued" || run?.status === "running";
+  const isFinished = run?.status === "passed" || run?.status === "failed";
+
+  // When a run finishes, refresh the history
+  useEffect(() => {
+    if (isFinished) {
+      queryClient.invalidateQueries({ queryKey: ["runs", componentId] });
+    }
+  }, [isFinished, runId, componentId, queryClient]);
 
   return (
     <Card>
@@ -59,6 +83,7 @@ export function TestRuns({ componentId }: { componentId: number }) {
         </CardAction>
       </CardHeader>
       <CardContent>
+        {/* The run you just started */}
         {run ? (
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-medium">Run #{run.id}</span>
@@ -74,6 +99,44 @@ export function TestRuns({ componentId }: { componentId: number }) {
         ) : (
           <p className="text-sm text-muted-foreground">
             Click Run tests to test this component&apos;s approved test cases.
+          </p>
+        )}
+
+        {/* The run history */}
+        <Table className="mt-6">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-[15%]">Run</TableHead>
+              <TableHead className="w-[20%]">Result</TableHead>
+              <TableHead className="w-[15%]">Passed</TableHead>
+              <TableHead className="w-[15%]">Failed</TableHead>
+              <TableHead className="w-[35%]">Finished</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {runs?.map((item) => (
+              <TableRow key={item.id}>
+                <TableCell className="font-medium">#{item.id}</TableCell>
+                <TableCell>
+                  <Badge className={`capitalize ${runStyles[item.status]}`}>
+                    {item.status}
+                  </Badge>
+                </TableCell>
+                <TableCell>{item.passed_count}</TableCell>
+                <TableCell>{item.failed_count}</TableCell>
+                <TableCell>
+                  {item.finished_at
+                    ? new Date(item.finished_at).toLocaleString()
+                    : "-"}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+
+        {runs?.length === 0 && (
+          <p className="py-6 text-center text-sm text-muted-foreground">
+            No test runs yet.
           </p>
         )}
       </CardContent>
