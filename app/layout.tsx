@@ -3,12 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { Toaster } from "@/components/ui/sonner";
-import {
-  SidebarProvider,
-  SidebarInset,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
+import { AppHeader } from "@/components/app-header";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,12 +30,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <Providers>
-          <SidebarProvider>
+          <SidebarProvider
+            style={{ "--sidebar-width-icon": "4rem" } as React.CSSProperties}
+          >
             <AppSidebar />
             <SidebarInset className="min-w-0">
-              <header className="flex h-16 items-center border-b px-4">
-                <SidebarTrigger />
-              </header>
+              <AppHeader />
               {children}
             </SidebarInset>
           </SidebarProvider>
