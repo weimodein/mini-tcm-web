@@ -40,6 +40,7 @@ import {
   updateTestCaseStatus,
 } from "@/lib/api";
 import type { TestCase, TestCaseStatus } from "@/types/test-case";
+import { TestRuns } from "@/components/test-runs";
 
 const statusStyles = {
   draft: "bg-gray-100 text-gray-700",
@@ -258,6 +259,7 @@ export default function ComponentDetailPage() {
           )}
         </CardContent>
       </Card>
+      <TestRuns componentId={id} />
     </div>
   );
 }
