@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { EditComponentDialog } from "@/components/edit-component-dialog";
+import { EditTestCaseDialog } from "@/components/edit-test-case-dialog";
 import { NewTestCaseDialog } from "@/components/new-test-case-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -241,6 +242,7 @@ export default function ComponentDetailPage() {
                     >
                       Reject
                     </Button>
+                    <EditTestCaseDialog testCase={testCase} />
                     <ConfirmDelete
                       title="Delete this test case?"
                       description={`"${testCase.title}" will be deleted. You can't undo this.`}

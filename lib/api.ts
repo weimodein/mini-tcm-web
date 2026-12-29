@@ -155,6 +155,34 @@ export async function updateTestCaseStatus(
   return json.data;
 }
 
+export async function updateTestCase(
+  id: number,
+  values: {
+    title: string;
+    steps: string[];
+    expected_result: string;
+  },
+): Promise<TestCase> {
+  const response = await fetch(`${baseURL}/test-cases/${id}`, {
+    method: "PATCH",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(values),
+  });
+
+  if (response.status === 422) {
+    const json = await response.json();
+    throw new ValidationError(json.errors);
+  }
+
+  if (!response.ok) throw new Error("Failed to update test case.");
+
+  const json = await response.json();
+  return json.data;
+}
+
 export async function deleteTestCase(id: number): Promise<void> {
   const response = await fetch(`${baseURL}/test-cases/${id}`, {
     // 1. which test case?
