@@ -40,6 +40,9 @@ export function NewTestCaseDialog({ componentId }: { componentId: number }) {
   });
   const errors: Record<string, string[]> =
     mutation.error instanceof ValidationError ? mutation.error.errors : {};
+  const stepsError = Object.entries(errors).find(([field]) =>
+    field.startsWith("steps"),
+  )?.[1][0];
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -89,8 +92,8 @@ export function NewTestCaseDialog({ componentId }: { componentId: number }) {
               Steps (one per line)
             </label>
             <Textarea id="steps" name="steps" />
-            {errors.steps && (
-              <p className="text-sm text-destructive">{errors.steps[0]}</p>
+            {stepsError && (
+              <p className="text-sm text-destructive">{stepsError}</p>
             )}
           </div>
 
@@ -106,9 +109,19 @@ export function NewTestCaseDialog({ componentId }: { componentId: number }) {
             )}
           </div>
 
-          <Button type="submit" disabled={mutation.isPending}>
-            Create
-          </Button>
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setOpen(false)}
+            >
+              Cancel
+            </Button>
+
+            <Button type="submit" disabled={mutation.isPending}>
+              Create
+            </Button>
+          </div>
         </form>
       </DialogContent>
     </Dialog>

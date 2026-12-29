@@ -27,6 +27,11 @@ export function NewComponentDialog() {
       setOpen(false);
       toast.success("Component created");
     },
+    onError: (error) => {
+      if (!(error instanceof ValidationError)) {
+        toast.error("Couldn't save. Please try again.");
+      }
+    },
   });
   const errors: Record<string, string[]> =
     mutation.error instanceof ValidationError ? mutation.error.errors : {};
@@ -95,9 +100,19 @@ export function NewComponentDialog() {
             )}
           </div>
 
-          <Button type="submit" disabled={mutation.isPending}>
-            Create
-          </Button>
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setOpen(false)}
+            >
+              Cancel
+            </Button>
+
+            <Button type="submit" disabled={mutation.isPending}>
+              Create
+            </Button>
+          </div>
         </form>
       </DialogContent>
     </Dialog>
