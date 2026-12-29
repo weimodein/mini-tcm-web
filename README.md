@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mini Test Case Manager: Web
 
-## Getting Started
+The web app for managing components, their test cases and simulated test runs. It is built with Next.js and gets its data from [mini-tcm-api](https://github.com/<github-account>/mini-tcm-api).
 
-First, run the development server:
+## What you need
+
+- Node.js 20.9 or newer, which includes npm
+- [mini-tcm-api](https://github.com/<github-account>/mini-tcm-api), set up and running
+
+The project uses Next.js 16.5.3, React 19.3.1, TanStack Query and shadcn/ui. npm installs them for you.
+
+## Setup
+
+1. Get the code and install the packages:
+
+   ```bash
+   git clone https://github.com/<github-account>/mini-tcm-web.git
+   cd mini-tcm-web
+   npm install
+   ```
+
+2. Create your settings file:
+
+   ```bash
+   cp .env.local.example .env.local
+   ```
+
+   It holds the API address, `http://localhost:8000/api`. Change it only if your API runs somewhere else.
+
+## Run it
+
+First start the API: `php artisan serve` and `php artisan queue:work`, as its README explains. Then, in this folder:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`. Use exactly this address, because the API only accepts requests from it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What you can do
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Add, edit and delete components.
+- Add, edit and delete test cases, and approve or reject them.
+- Filter test cases by status.
+- Run tests on a component's approved test cases, and watch the result update.
 
-## Learn More
+The home page opens the Dashboard, which only has a heading for now. Choose **Components** in the sidebar to start.
 
-To learn more about Next.js, take a look at the following resources:
+Test run results are random on purpose. No real tests are run.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Common problems
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**"Couldn't load components"**
+Check that `php artisan serve` is running, that you opened `http://localhost:3000`, and that `.env.local` exists. Restart `npm run dev` after you change `.env.local`.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**A run stays on "queued"**
+The queue worker is not running. Start `php artisan queue:work` in `mini-tcm-api`.
