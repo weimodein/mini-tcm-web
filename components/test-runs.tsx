@@ -16,10 +16,10 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableHead,
-  TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { RunRowsSkeleton } from "@/components/component-detail-skeleton";
+import { RunsTableHeader } from "@/components/detail-table-headers";
 import { getRun, getRuns, startRun } from "@/lib/api";
 
 const runStyles = {
@@ -54,7 +54,7 @@ export function TestRuns({ componentId }: { componentId: number }) {
   });
 
   // All of this component's runs, for the history table
-  const { data: runs } = useQuery({
+  const { data: runs, isPending: runsPending } = useQuery({
     queryKey: ["runs", componentId],
     queryFn: () => getRuns(componentId),
   });
@@ -105,16 +105,9 @@ export function TestRuns({ componentId }: { componentId: number }) {
         {/* The run history */}
         <div className="mt-5 border-t">
           <Table className="min-w-[36rem]">
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-[15%]">Run</TableHead>
-                <TableHead className="w-[20%]">Result</TableHead>
-                <TableHead className="w-[15%]">Passed</TableHead>
-                <TableHead className="w-[15%]">Failed</TableHead>
-                <TableHead className="w-[35%]">Finished</TableHead>
-              </TableRow>
-            </TableHeader>
+            <RunsTableHeader />
             <TableBody>
+              {runsPending && <RunRowsSkeleton />}
               {runs?.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell className="font-medium">#{item.id}</TableCell>

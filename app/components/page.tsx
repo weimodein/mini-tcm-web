@@ -10,7 +10,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getComponents } from "@/lib/api";
-import { Button } from "@/components/ui/button";
+import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NewComponentDialog } from "@/components/new-component-dialog";
 import Link from "next/link";
@@ -28,15 +28,7 @@ export default function ComponentsPage() {
 
   if (isError) {
     return (
-      <div className="flex flex-col items-center gap-3 text-center">
-        <p className="font-medium">Couldn't load components</p>
-        <p className="text-sm text-muted-foreground">
-          The server didn't respond. Please try again.
-        </p>
-        <Button variant="outline" onClick={() => refetch()}>
-          Retry
-        </Button>
-      </div>
+      <LoadError title="Couldn't load components" onRetry={() => refetch()} />
     );
   }
 

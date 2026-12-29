@@ -30,10 +30,14 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableHead,
-  TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  ComponentDetailSkeleton,
+  TestCaseRowsSkeleton,
+} from "@/components/component-detail-skeleton";
+import { TestCasesTableHeader } from "@/components/detail-table-headers";
+import { LoadError } from "@/components/load-error";
 import {
   deleteComponent,
   deleteTestCase,
@@ -69,13 +73,18 @@ export default function ComponentDetailPage() {
     data: component,
     isPending,
     isError,
+    refetch,
   } = useQuery({
     queryKey: ["components", id],
     queryFn: () => getComponent(id),
   });
 
   // Its test cases, for the table
-  const { data: testCases, isError: testCasesError } = useQuery({
+  const {
+    data: testCases,
+    isPending: testCasesPending,
+    isError: testCasesError,
+  } = useQuery({
     queryKey: ["test-cases", id, status],
     queryFn: () => getTestCases(id, status),
   });
@@ -141,14 +150,37 @@ export default function ComponentDetailPage() {
     },
   });
 
-  if (isPending) return <p>Loading...</p>;
-  if (isError) return <p>Couldn't load this component</p>;
+  // Needs no data, so it shows while loading and on errors too
+  const backLink = (
+    <Link href="/components" className="inline-block text-sm hover:underline">
+      ← All components
+    </Link>
+  );
+
+  if (isPending) {
+    return (
+      <>
+        {backLink}
+        <ComponentDetailSkeleton />
+      </>
+    );
+  }
+
+  if (isError) {
+    return (
+      <>
+        {backLink}
+        <LoadError
+          title="Couldn't load this component"
+          onRetry={() => refetch()}
+        />
+      </>
+    );
+  }
 
   return (
     <>
-      <Link href="/components" className="inline-block text-sm hover:underline">
-        ← All components
-      </Link>
+      {backLink}
 
       <Card>
         <CardHeader>
@@ -200,14 +232,9 @@ export default function ComponentDetailPage() {
           )}
 
           <Table className="min-w-[40rem]">
-            <TableHeader>
-              <TableRow>
-                <TableHead>Title</TableHead>
-                <TableHead className="w-32">Status</TableHead>
-                <TableHead className="w-72 text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+            <TestCasesTableHeader />
             <TableBody>
+              {testCasesPending && <TestCaseRowsSkeleton />}
               {testCases?.map((testCase) => (
                 <TableRow key={testCase.id}>
                   <TableCell>
