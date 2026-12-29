@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Plus } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Dialog,
@@ -58,7 +59,10 @@ export function NewComponentDialog() {
         mutation.reset();
       }}
     >
-      <DialogTrigger render={<Button></Button>}>New component</DialogTrigger>
+      <DialogTrigger render={<Button></Button>}>
+        <Plus data-icon="inline-start" aria-hidden="true" />
+        New component
+      </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>New component</DialogTitle>
@@ -72,9 +76,16 @@ export function NewComponentDialog() {
             <label htmlFor="name" className="text-sm font-medium">
               Name
             </label>
-            <Input id="name" name="name" />
+            <Input
+              id="name"
+              name="name"
+              aria-invalid={Boolean(errors.name)}
+              aria-describedby={errors.name ? "name-error" : undefined}
+            />
             {errors.name && (
-              <p className="text-sm text-destructive">{errors.name[0]}</p>
+              <p id="name-error" className="text-sm text-destructive">
+                {errors.name[0]}
+              </p>
             )}
           </div>
 
@@ -82,9 +93,16 @@ export function NewComponentDialog() {
             <label htmlFor="route" className="text-sm font-medium">
               Route
             </label>
-            <Input id="route" name="route" />
+            <Input
+              id="route"
+              name="route"
+              aria-invalid={Boolean(errors.route)}
+              aria-describedby={errors.route ? "route-error" : undefined}
+            />
             {errors.route && (
-              <p className="text-sm text-destructive">{errors.route[0]}</p>
+              <p id="route-error" className="text-sm text-destructive">
+                {errors.route[0]}
+              </p>
             )}
           </div>
 
@@ -92,9 +110,16 @@ export function NewComponentDialog() {
             <label htmlFor="description" className="text-sm font-medium">
               Description
             </label>
-            <Textarea id="description" name="description" />
+            <Textarea
+              id="description"
+              name="description"
+              aria-invalid={Boolean(errors.description)}
+              aria-describedby={
+                errors.description ? "description-error" : undefined
+              }
+            />
             {errors.description && (
-              <p className="text-sm text-destructive">
+              <p id="description-error" className="text-sm text-destructive">
                 {errors.description[0]}
               </p>
             )}

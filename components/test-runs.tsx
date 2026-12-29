@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/table";
 import { RunRowsSkeleton } from "@/components/component-detail-skeleton";
 import { RunsTableHeader } from "@/components/detail-table-headers";
+import { RunProgress } from "@/components/run-progress";
 import { getRun, getRuns, startRun } from "@/lib/api";
 
 const runStyles = {
@@ -85,16 +86,21 @@ export function TestRuns({ componentId }: { componentId: number }) {
       <CardContent className="px-0">
         {/* The run you just started */}
         {run ? (
-          <div className="flex flex-wrap items-center gap-3 px-(--card-spacing)">
-            <span className="font-medium">Run #{run.id}</span>
-            <Badge className={`capitalize ${runStyles[run.status]}`}>
-              {run.status}
-            </Badge>
-            {!isActive && (
-              <span className="text-sm text-muted-foreground">
-                {run.passed_count} passed, {run.failed_count} failed
-              </span>
-            )}
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-3 px-(--card-spacing)">
+              <span className="font-medium">Run #{run.id}</span>
+              <Badge className={`capitalize ${runStyles[run.status]}`}>
+                {run.status}
+              </Badge>
+              {!isActive && (
+                <span className="text-sm text-muted-foreground">
+                  {run.passed_count} passed, {run.failed_count} failed
+                </span>
+              )}
+            </div>
+            <div className="px-(--card-spacing)">
+              <RunProgress status={run.status} />
+            </div>
           </div>
         ) : (
           <p className="px-(--card-spacing) text-sm text-muted-foreground">

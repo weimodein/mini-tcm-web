@@ -38,7 +38,7 @@ export function ConfirmDelete({
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       {!controlled && (
-        <AlertDialogTrigger render={<Button variant="ghost" size="sm" />}>
+        <AlertDialogTrigger render={<Button variant="outline" />}>
           Delete
         </AlertDialogTrigger>
       )}

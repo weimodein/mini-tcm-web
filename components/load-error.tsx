@@ -8,7 +8,7 @@ export function LoadError({
   onRetry: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-xl border px-6 py-16 text-center">
       <p className="font-medium">{title}</p>
       <p className="text-sm text-muted-foreground">
         The server didn&apos;t respond. Please try again.

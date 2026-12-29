@@ -15,7 +15,6 @@ import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -183,11 +182,15 @@ export default function ComponentDetailPage() {
       {backLink}
 
       <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold">{component.name}</CardTitle>
-          <CardDescription className="font-mono">
-            {component.route}
-          </CardDescription>
+        <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            <CardTitle className="text-2xl font-bold">
+              {component.name}
+            </CardTitle>
+            <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-sm wrap-anywhere text-muted-foreground">
+              {component.route}
+            </span>
+          </div>
           <CardAction className="flex gap-2">
             <EditComponentDialog component={component} />
             <ConfirmDelete
@@ -204,23 +207,31 @@ export default function ComponentDetailPage() {
         {/* Wraps the controls onto a new line when they don't fit */}
         <CardHeader className="flex flex-wrap items-center justify-between">
           <CardTitle>Test cases</CardTitle>
-          <CardAction className="flex gap-2">
-            <Select
-              items={statusOptions}
-              value={status}
-              onValueChange={(value) => setStatus(value ?? "all")}
-            >
-              <SelectTrigger className="w-32">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {statusOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <CardAction className="flex flex-wrap justify-end gap-2">
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor="status-filter"
+                className="text-sm text-muted-foreground"
+              >
+                Status
+              </label>
+              <Select
+                items={statusOptions}
+                value={status}
+                onValueChange={(value) => setStatus(value ?? "all")}
+              >
+                <SelectTrigger id="status-filter" className="w-32">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {statusOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <NewTestCaseDialog componentId={id} />
           </CardAction>
         </CardHeader>

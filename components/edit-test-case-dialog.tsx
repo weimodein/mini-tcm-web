@@ -89,9 +89,17 @@ export function EditTestCaseDialog({
             <label htmlFor="title" className="text-sm font-medium">
               Title
             </label>
-            <Input id="title" name="title" defaultValue={testCase.title} />
+            <Input
+              id="title"
+              name="title"
+              aria-invalid={Boolean(errors.title)}
+              aria-describedby={errors.title ? "title-error" : undefined}
+              defaultValue={testCase.title}
+            />
             {errors.title && (
-              <p className="text-sm text-destructive">{errors.title[0]}</p>
+              <p id="title-error" className="text-sm text-destructive">
+                {errors.title[0]}
+              </p>
             )}
           </div>
 
@@ -102,10 +110,14 @@ export function EditTestCaseDialog({
             <Textarea
               id="steps"
               name="steps"
+              aria-invalid={Boolean(stepsError)}
+              aria-describedby={stepsError ? "steps-error" : undefined}
               defaultValue={testCase.steps.join("\n")}
             />
             {stepsError && (
-              <p className="text-sm text-destructive">{stepsError}</p>
+              <p id="steps-error" className="text-sm text-destructive">
+                {stepsError}
+              </p>
             )}
           </div>
 
@@ -116,10 +128,17 @@ export function EditTestCaseDialog({
             <Textarea
               id="expected_result"
               name="expected_result"
+              aria-invalid={Boolean(errors.expected_result)}
+              aria-describedby={
+                errors.expected_result ? "expected_result-error" : undefined
+              }
               defaultValue={testCase.expected_result}
             />
             {errors.expected_result && (
-              <p className="text-sm text-destructive">
+              <p
+                id="expected_result-error"
+                className="text-sm text-destructive"
+              >
                 {errors.expected_result[0]}
               </p>
             )}
