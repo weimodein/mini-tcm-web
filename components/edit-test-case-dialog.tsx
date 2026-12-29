@@ -78,7 +78,7 @@ export function EditTestCaseDialog({ testCase }: { testCase: TestCase }) {
             Change the details of this test case.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="min-w-0 space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <label htmlFor="title" className="text-sm font-medium">
               Title
