@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -28,7 +28,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getComponent, getTestCases } from "@/lib/api";
+import { getComponent, getTestCases, updateTestCaseStatus } from "@/lib/api";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import type { TestCaseStatus } from "@/types/test-case";
+import { NewTestCaseDialog } from "@/components/new-test-case-dialog";
 
 const statusStyles = {
   draft: "bg-gray-100 text-gray-700",
@@ -64,6 +68,19 @@ export default function ComponentDetailPage() {
     queryFn: () => getTestCases(id, status),
   });
 
+  const queryClient = useQueryClient();
+
+  const statusMutation = useMutation({
+    mutationFn: (values: { id: number; status: TestCaseStatus }) =>
+      updateTestCaseStatus(values.id, values.status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["test-cases", id] });
+    },
+    onError: () => {
+      toast.error("Couldn't update the status. Try again.");
+    },
+  });
+
   if (isPending) return <p className="p-6">Loading...</p>;
   if (isError) return <p className="p-6">Couldn't load this component</p>;
 
@@ -86,7 +103,7 @@ export default function ComponentDetailPage() {
       <Card>
         <CardHeader>
           <CardTitle>Test cases</CardTitle>
-          <CardAction>
+          <CardAction className="flex gap-2">
             <Select
               items={statusOptions}
               value={status}
@@ -103,6 +120,7 @@ export default function ComponentDetailPage() {
                 ))}
               </SelectContent>
             </Select>
+            <NewTestCaseDialog componentId={id} />
           </CardAction>
         </CardHeader>
         <CardContent>
@@ -111,8 +129,9 @@ export default function ComponentDetailPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[70%]">Title</TableHead>
-                <TableHead className="w-[30%]">Status</TableHead>
+                <TableHead className="w-[50%]">Title</TableHead>
+                <TableHead className="w-[20%]">Status</TableHead>
+                <TableHead className="w-[30%] text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -127,6 +146,34 @@ export default function ComponentDetailPage() {
                     >
                       {testCase.status}
                     </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() =>
+                        statusMutation.mutate({
+                          id: testCase.id,
+                          status: "approved",
+                        })
+                      }
+                      className="text-green-700"
+                    >
+                      Approve
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() =>
+                        statusMutation.mutate({
+                          id: testCase.id,
+                          status: "rejected",
+                        })
+                      }
+                      className="text-red-700"
+                    >
+                      Reject
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
