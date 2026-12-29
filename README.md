@@ -44,7 +44,7 @@ Open `http://localhost:3000`. Use exactly this address, because the API only acc
 - Filter test cases by status.
 - Run tests on a component's approved test cases, and watch the result update.
 
-The home page opens the Dashboard, which only has a heading for now. Choose **Components** in the sidebar to start.
+The home page opens **Components**. The Dashboard only has a heading for now.
 
 Test run results are random on purpose. No real tests are run.
 
