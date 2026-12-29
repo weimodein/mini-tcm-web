@@ -42,7 +42,10 @@ export function StatsChart({
             aria-label={`${title}: ${data
               .map((item) => `${item.name} ${item.count}`)
               .join(", ")}`}
-            className="aspect-auto w-full text-sm"
+            // Redraws after the sidebar (200ms) stops moving, not while it moves.
+            // Until then, overflow-hidden keeps the old width inside the card.
+            debounce={250}
+            className="aspect-auto w-full overflow-hidden text-sm"
             style={{ height: data.length * CHART_ROW_HEIGHT }}
           >
             {/* Nothing to select: every name and number is already shown */}
