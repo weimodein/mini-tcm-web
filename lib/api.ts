@@ -1,5 +1,5 @@
 import type { Component } from "@/types/component";
-import type { TestCase } from "@/types/test-case";
+import type { TestCase, TestCaseStatus } from "@/types/test-case";
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -102,6 +102,25 @@ export async function createTestCase(
   }
 
   if (!response.ok) throw new Error("Failed to create test case.");
+
+  const json = await response.json();
+  return json.data;
+}
+
+export async function updateTestCaseStatus(
+  id: number,
+  status: TestCaseStatus,
+): Promise<TestCase> {
+  const response = await fetch(`${baseURL}/test-cases/${id}`, {
+    method: "PATCH",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ status }),
+  });
+
+  if (!response.ok) throw new Error("Failed to update test case");
 
   const json = await response.json();
   return json.data;
