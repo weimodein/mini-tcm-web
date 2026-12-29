@@ -1,5 +1,6 @@
 import type { Component } from "@/types/component";
 import type { TestCase, TestCaseStatus } from "@/types/test-case";
+import { TestRun } from "@/types/test-run";
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -143,4 +144,38 @@ export async function deleteComponent(id: number): Promise<void> {
   });
 
   if (!response.ok) throw new Error("Failed to delete component");
+}
+
+export async function startRun(componentId: number): Promise<TestRun> {
+  const response = await fetch(`${baseURL}/components/${componentId}/runs`, {
+    method: "POST",
+    headers: { Accept: "application/json" },
+  });
+
+  if (!response.ok) throw new Error("Failed to start the test run");
+
+  const json = await response.json();
+  return json.data;
+}
+
+export async function getRun(id: number): Promise<TestRun> {
+  const response = await fetch(`${baseURL}/runs/${id}`, {
+    headers: { Accept: "application/json" },
+  });
+
+  if (!response.ok) throw new Error("Failed to load the test run");
+
+  const json = await response.json();
+  return json.data;
+}
+
+export async function getRuns(componentId: number): Promise<TestRun[]> {
+  const response = await fetch(`${baseURL}/components/${componentId}/runs`, {
+    headers: { Accept: "application/json" },
+  });
+
+  if (!response.ok) throw new Error("Failed to load the run history");
+
+  const json = await response.json();
+  return json.data;
 }
