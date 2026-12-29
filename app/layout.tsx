@@ -36,7 +36,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <AppSidebar />
             <SidebarInset className="min-w-0">
               <AppHeader />
-              {children}
+              {/* Width, padding and section spacing for every page.
+                  73rem is 1120px of content plus the side padding. */}
+              <div className="mx-auto w-full max-w-[73rem] space-y-6 p-4 md:p-6">
+                {children}
+              </div>
             </SidebarInset>
           </SidebarProvider>
           <Toaster />

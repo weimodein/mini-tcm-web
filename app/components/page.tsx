@@ -28,7 +28,7 @@ export default function ComponentsPage() {
 
   if (isError) {
     return (
-      <div className="flex flex-col items-center gap-3 p-6 text-center">
+      <div className="flex flex-col items-center gap-3 text-center">
         <p className="font-medium">Couldn't load components</p>
         <p className="text-sm text-muted-foreground">
           The server didn't respond. Please try again.
@@ -41,7 +41,7 @@ export default function ComponentsPage() {
   }
 
   return (
-    <div className="space-y-6 p-6">
+    <>
       <div className="flex item-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Components</h1>
@@ -97,6 +97,6 @@ export default function ComponentsPage() {
           </TableBody>
         </Table>
       </div>
-    </div>
+    </>
   );
 }

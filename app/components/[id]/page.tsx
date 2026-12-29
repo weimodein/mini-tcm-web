@@ -141,11 +141,11 @@ export default function ComponentDetailPage() {
     },
   });
 
-  if (isPending) return <p className="p-6">Loading...</p>;
-  if (isError) return <p className="p-6">Couldn't load this component</p>;
+  if (isPending) return <p>Loading...</p>;
+  if (isError) return <p>Couldn't load this component</p>;
 
   return (
-    <div className="space-y-6 p-6">
+    <>
       <Link href="/components" className="inline-block text-sm hover:underline">
         ← All components
       </Link>
@@ -169,7 +169,8 @@ export default function ComponentDetailPage() {
       </Card>
 
       <Card>
-        <CardHeader>
+        {/* Wraps the controls onto a new line when they don't fit */}
+        <CardHeader className="flex flex-wrap items-center justify-between">
           <CardTitle>Test cases</CardTitle>
           <CardAction className="flex gap-2">
             <Select
@@ -264,6 +265,6 @@ export default function ComponentDetailPage() {
         </CardContent>
       </Card>
       <TestRuns componentId={id} />
-    </div>
+    </>
   );
 }
