@@ -125,3 +125,22 @@ export async function updateTestCaseStatus(
   const json = await response.json();
   return json.data;
 }
+
+export async function deleteTestCase(id: number): Promise<void> {
+  const response = await fetch(`${baseURL}/test-cases/${id}`, {
+    // 1. which test case?
+    method: "DELETE", // 2.
+    headers: { Accept: "application/json" },
+  });
+
+  if (!response.ok) throw new Error("Failed to delete test case");
+}
+
+export async function deleteComponent(id: number): Promise<void> {
+  const response = await fetch(`${baseURL}/components/${id}`, {
+    method: "DELETE",
+    headers: { Accept: "application/json" },
+  });
+
+  if (!response.ok) throw new Error("Failed to delete component");
+}

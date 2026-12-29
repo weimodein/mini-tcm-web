@@ -2,9 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { ConfirmDelete } from "@/components/confirm-delete";
+import { NewTestCaseDialog } from "@/components/new-test-case-dialog";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardAction,
@@ -28,11 +32,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getComponent, getTestCases, updateTestCaseStatus } from "@/lib/api";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import {
+  deleteComponent,
+  deleteTestCase,
+  getComponent,
+  getTestCases,
+  updateTestCaseStatus,
+} from "@/lib/api";
 import type { TestCase, TestCaseStatus } from "@/types/test-case";
-import { NewTestCaseDialog } from "@/components/new-test-case-dialog";
 
 const statusStyles = {
   draft: "bg-gray-100 text-gray-700",
@@ -50,6 +57,8 @@ const statusOptions = [
 export default function ComponentDetailPage() {
   const params = useParams<{ id: string }>();
   const id = Number(params.id);
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const [status, setStatus] = useState("all");
 
   // The component, for the top card
@@ -68,8 +77,7 @@ export default function ComponentDetailPage() {
     queryFn: () => getTestCases(id, status),
   });
 
-  const queryClient = useQueryClient();
-
+  // Approve or reject, shown instantly
   const statusMutation = useMutation({
     mutationFn: (values: { id: number; status: TestCaseStatus }) =>
       updateTestCaseStatus(values.id, values.status),
@@ -104,6 +112,32 @@ export default function ComponentDetailPage() {
     },
   });
 
+  // Delete one test case
+  const deleteTestCaseMutation = useMutation({
+    mutationFn: deleteTestCase,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["test-cases", id] });
+      queryClient.invalidateQueries({ queryKey: ["components"] });
+      toast.success("Test case deleted");
+    },
+    onError: () => {
+      toast.error("Couldn't delete the test case. Try again.");
+    },
+  });
+
+  // Delete the whole component, then go back to the list
+  const deleteComponentMutation = useMutation({
+    mutationFn: deleteComponent,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["components"], exact: true });
+      toast.success("Component deleted");
+      router.push("/components");
+    },
+    onError: () => {
+      toast.error("Couldn't delete the component. Try again.");
+    },
+  });
+
   if (isPending) return <p className="p-6">Loading...</p>;
   if (isError) return <p className="p-6">Couldn't load this component</p>;
 
@@ -119,6 +153,13 @@ export default function ComponentDetailPage() {
           <CardDescription className="font-mono">
             {component.route}
           </CardDescription>
+          <CardAction>
+            <ConfirmDelete
+              title="Delete this component?"
+              description={`"${component.name}" and all of its test cases will be deleted. You can't undo this.`}
+              onConfirm={() => deleteComponentMutation.mutate(id)}
+            />
+          </CardAction>
         </CardHeader>
         <CardContent>{component.description}</CardContent>
       </Card>
@@ -174,29 +215,36 @@ export default function ComponentDetailPage() {
                     <Button
                       variant="ghost"
                       size="sm"
+                      className="text-green-700"
                       onClick={() =>
                         statusMutation.mutate({
                           id: testCase.id,
                           status: "approved",
                         })
                       }
-                      className="text-green-700"
                     >
                       Approve
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
+                      className="text-red-700"
                       onClick={() =>
                         statusMutation.mutate({
                           id: testCase.id,
                           status: "rejected",
                         })
                       }
-                      className="text-red-700"
                     >
                       Reject
                     </Button>
+                    <ConfirmDelete
+                      title="Delete this test case?"
+                      description={`"${testCase.title}" will be deleted. You can't undo this.`}
+                      onConfirm={() =>
+                        deleteTestCaseMutation.mutate(testCase.id)
+                      }
+                    />
                   </TableCell>
                 </TableRow>
               ))}
