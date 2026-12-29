@@ -238,7 +238,7 @@ export default function ComponentDetailPage() {
         <CardContent className="border-t px-0">
           {testCasesError && (
             <p className="px-(--card-spacing) py-4">
-              Couldn't load the test cases.
+              Couldn&apos;t load the test cases.
             </p>
           )}
 
