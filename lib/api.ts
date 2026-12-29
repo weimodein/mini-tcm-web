@@ -75,3 +75,34 @@ export async function getTestCases(
   const json = await response.json();
   return json.data;
 }
+
+export async function createTestCase(
+  componentId: number,
+  values: {
+    title: string;
+    steps: string[];
+    expected_result: string;
+  },
+): Promise<TestCase> {
+  const response = await fetch(
+    `${baseURL}/components/${componentId}/test-cases`,
+    {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(values),
+    },
+  );
+
+  if (response.status === 422) {
+    const json = await response.json();
+    throw new ValidationError(json.errors);
+  }
+
+  if (!response.ok) throw new Error("Failed to create test case.");
+
+  const json = await response.json();
+  return json.data;
+}
