@@ -152,7 +152,7 @@ export default function ComponentDetailPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">{component.name}</CardTitle>
+          <CardTitle className="text-2xl font-bold">{component.name}</CardTitle>
           <CardDescription className="font-mono">
             {component.route}
           </CardDescription>
@@ -168,7 +168,7 @@ export default function ComponentDetailPage() {
         <CardContent>{component.description}</CardContent>
       </Card>
 
-      <Card>
+      <Card className="pb-0">
         {/* Wraps the controls onto a new line when they don't fit */}
         <CardHeader className="flex flex-wrap items-center justify-between">
           <CardTitle>Test cases</CardTitle>
@@ -192,22 +192,30 @@ export default function ComponentDetailPage() {
             <NewTestCaseDialog componentId={id} />
           </CardAction>
         </CardHeader>
-        <CardContent>
-          {testCasesError && <p>Couldn't load the test cases.</p>}
+        <CardContent className="border-t px-0">
+          {testCasesError && (
+            <p className="px-(--card-spacing) py-4">
+              Couldn't load the test cases.
+            </p>
+          )}
 
-          <Table>
+          <Table className="min-w-[40rem]">
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[50%]">Title</TableHead>
-                <TableHead className="w-[20%]">Status</TableHead>
-                <TableHead className="w-[30%] text-right">Actions</TableHead>
+                <TableHead>Title</TableHead>
+                <TableHead className="w-32">Status</TableHead>
+                <TableHead className="w-72 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {testCases?.map((testCase) => (
                 <TableRow key={testCase.id}>
-                  <TableCell className="font-medium">
-                    {testCase.title}
+                  <TableCell>
+                    <p className="font-medium">{testCase.title}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {testCase.steps.length}{" "}
+                      {testCase.steps.length === 1 ? "step" : "steps"}
+                    </p>
                   </TableCell>
                   <TableCell>
                     <Badge

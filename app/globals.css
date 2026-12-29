@@ -126,5 +126,7 @@
   }
   html {
     @apply font-sans;
+    /* Keeps the page from shifting when the scrollbar comes and goes */
+    scrollbar-gutter: stable;
   }
 }

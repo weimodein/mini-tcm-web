@@ -56,9 +56,11 @@ export default function ComponentsPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[40%]">Name</TableHead>
-              <TableHead className="w-[35%]">Route</TableHead>
-              <TableHead className="w-[25%] text-right">Test cases</TableHead>
+              <TableHead>Name</TableHead>
+              <TableHead className="w-[36%] sm:w-[38%]">Route</TableHead>
+              <TableHead className="w-28 text-right sm:w-[20%]">
+                Test cases
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -66,10 +68,10 @@ export default function ComponentsPage() {
               ? Array.from({ length: 5 }).map((_, index) => (
                   <TableRow key={index}>
                     <TableCell>
-                      <Skeleton className="my-0.5 h-4 w-24" />
+                      <Skeleton className="my-0.5 h-4 w-24 max-w-full" />
                     </TableCell>
                     <TableCell>
-                      <Skeleton className="my-0.5 h-4 w-24" />
+                      <Skeleton className="my-0.5 h-4 w-24 max-w-full" />
                     </TableCell>
                     <TableCell>
                       <Skeleton className="my-0.5 ml-auto h-4 w-6" />

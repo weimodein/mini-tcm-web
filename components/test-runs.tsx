@@ -70,7 +70,7 @@ export function TestRuns({ componentId }: { componentId: number }) {
   }, [isFinished, runId, componentId, queryClient]);
 
   return (
-    <Card>
+    <Card className="pb-0">
       <CardHeader>
         <CardTitle>Test runs</CardTitle>
         <CardAction>
@@ -82,10 +82,10 @@ export function TestRuns({ componentId }: { componentId: number }) {
           </Button>
         </CardAction>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-0">
         {/* The run you just started */}
         {run ? (
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 px-(--card-spacing)">
             <span className="font-medium">Run #{run.id}</span>
             <Badge className={`capitalize ${runStyles[run.status]}`}>
               {run.status}
@@ -97,42 +97,44 @@ export function TestRuns({ componentId }: { componentId: number }) {
             )}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">
+          <p className="px-(--card-spacing) text-sm text-muted-foreground">
             Click Run tests to test this component&apos;s approved test cases.
           </p>
         )}
 
         {/* The run history */}
-        <Table className="mt-6">
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-[15%]">Run</TableHead>
-              <TableHead className="w-[20%]">Result</TableHead>
-              <TableHead className="w-[15%]">Passed</TableHead>
-              <TableHead className="w-[15%]">Failed</TableHead>
-              <TableHead className="w-[35%]">Finished</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {runs?.map((item) => (
-              <TableRow key={item.id}>
-                <TableCell className="font-medium">#{item.id}</TableCell>
-                <TableCell>
-                  <Badge className={`capitalize ${runStyles[item.status]}`}>
-                    {item.status}
-                  </Badge>
-                </TableCell>
-                <TableCell>{item.passed_count}</TableCell>
-                <TableCell>{item.failed_count}</TableCell>
-                <TableCell>
-                  {item.finished_at
-                    ? new Date(item.finished_at).toLocaleString()
-                    : "-"}
-                </TableCell>
+        <div className="mt-5 border-t">
+          <Table className="min-w-[36rem]">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[15%]">Run</TableHead>
+                <TableHead className="w-[20%]">Result</TableHead>
+                <TableHead className="w-[15%]">Passed</TableHead>
+                <TableHead className="w-[15%]">Failed</TableHead>
+                <TableHead className="w-[35%]">Finished</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {runs?.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell className="font-medium">#{item.id}</TableCell>
+                  <TableCell>
+                    <Badge className={`capitalize ${runStyles[item.status]}`}>
+                      {item.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{item.passed_count}</TableCell>
+                  <TableCell>{item.failed_count}</TableCell>
+                  <TableCell>
+                    {item.finished_at
+                      ? new Date(item.finished_at).toLocaleString()
+                      : "-"}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
 
         {runs?.length === 0 && (
           <p className="py-6 text-center text-sm text-muted-foreground">
