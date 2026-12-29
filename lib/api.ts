@@ -60,6 +60,34 @@ export async function createComponent(values: {
   return json.data;
 }
 
+export async function updateComponent(
+  id: number,
+  values: {
+    name: string;
+    route: string;
+    description: string;
+  },
+): Promise<Component> {
+  const response = await fetch(`${baseURL}/components/${id}`, {
+    method: "PUT",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(values),
+  });
+
+  if (response.status === 422) {
+    const json = await response.json();
+    throw new ValidationError(json.errors);
+  }
+
+  if (!response.ok) throw new Error("Failed to update component.");
+
+  const json = await response.json();
+  return json.data;
+}
+
 export async function getTestCases(
   componentId: number,
   status: string,

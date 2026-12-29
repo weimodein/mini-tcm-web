@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { EditComponentDialog } from "@/components/edit-component-dialog";
 import { NewTestCaseDialog } from "@/components/new-test-case-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -154,7 +155,8 @@ export default function ComponentDetailPage() {
           <CardDescription className="font-mono">
             {component.route}
           </CardDescription>
-          <CardAction>
+          <CardAction className="flex gap-2">
+            <EditComponentDialog component={component} />
             <ConfirmDelete
               title="Delete this component?"
               description={`"${component.name}" and all of its test cases will be deleted. You can't undo this.`}
