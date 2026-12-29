@@ -1,6 +1,7 @@
 import type { Component } from "@/types/component";
 import type { TestCase, TestCaseStatus } from "@/types/test-case";
 import { TestRun } from "@/types/test-run";
+import type { Stats } from "@/types/stats";
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -231,6 +232,17 @@ export async function getRuns(componentId: number): Promise<TestRun[]> {
   });
 
   if (!response.ok) throw new Error("Failed to load the run history");
+
+  const json = await response.json();
+  return json.data;
+}
+
+export async function getStats(): Promise<Stats> {
+  const response = await fetch(`${baseURL}/stats`, {
+    headers: { Accept: "application/json" },
+  });
+
+  if (!response.ok) throw new Error("Failed to load the stats");
 
   const json = await response.json();
   return json.data;
