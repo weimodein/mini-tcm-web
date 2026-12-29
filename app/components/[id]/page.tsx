@@ -31,7 +31,7 @@ import {
 import { getComponent, getTestCases, updateTestCaseStatus } from "@/lib/api";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import type { TestCaseStatus } from "@/types/test-case";
+import type { TestCase, TestCaseStatus } from "@/types/test-case";
 import { NewTestCaseDialog } from "@/components/new-test-case-dialog";
 
 const statusStyles = {
@@ -73,11 +73,34 @@ export default function ComponentDetailPage() {
   const statusMutation = useMutation({
     mutationFn: (values: { id: number; status: TestCaseStatus }) =>
       updateTestCaseStatus(values.id, values.status),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["test-cases", id] });
+
+    onMutate: async (values) => {
+      const queryKey = ["test-cases", id, status];
+
+      await queryClient.cancelQueries({ queryKey });
+
+      const previous = queryClient.getQueryData<TestCase[]>(queryKey);
+
+      queryClient.setQueryData<TestCase[]>(queryKey, (old) =>
+        old?.map((testCase) =>
+          testCase.id === values.id
+            ? { ...testCase, status: values.status }
+            : testCase,
+        ),
+      );
+
+      return { queryKey, previous };
     },
-    onError: () => {
+
+    onError: (_error, _values, context) => {
+      if (context) {
+        queryClient.setQueryData(context.queryKey, context.previous);
+      }
       toast.error("Couldn't update the status. Try again.");
+    },
+
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["test-cases", id] });
     },
   });
 
